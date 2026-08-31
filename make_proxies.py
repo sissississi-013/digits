@@ -27,7 +27,7 @@ print(f"{len(todo)} proxies to build ({len(want)-len(todo)} already present)")
 for i,cid in enumerate(todo,1):
     src=f"{D}/{clips[cid]['relative_path']}"; dst=f"{OUT}/{cid}.mp4"; tmp=dst+".part"
     r=subprocess.run(["ffmpeg","-v","error","-y","-i",src,
-        "-vf","scale=480:270","-c:v","h264_videotoolbox","-b:v","220k",
+        "-vf","scale=480:270","-c:v","libx264","-crf","30","-preset","veryfast","-pix_fmt","yuv420p",
         "-movflags","+faststart","-an","-f","mp4", tmp], capture_output=True)
     if r.returncode==0 and os.path.getsize(tmp)>1000:
         os.replace(tmp,dst)
