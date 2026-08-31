@@ -1,0 +1,32 @@
+# source dataset copy — 22 GB, redistributable but not ours to host
+data/
+
+# python env
+.venv/
+__pycache__/
+*.pyc
+
+# heavy derived intermediates: rebuildable with ./run_all.sh
+derived/landmarks/
+derived/bundles/
+derived/plates/
+derived/audio/
+derived/*.json
+
+# footage proxies: deliberately NOT in a public repo.
+# The dataset licence permits redistribution, but publishing identifiable workers to a
+# crawlable URL is a separate decision from a local demo. Deployed via CLI instead.
+app/video/
+
+# static plate PNGs: superseded by the canvas renderer, 55 MB, rebuild with render_all_plates.py
+app/plates/
+
+# scratch
+bench/frames/
+bench/hand_landmarker.task
+notes/*.log
+notes/*.stdout
+notes/*.out
+notes/*.png
+/tmp/
+.DS_Store

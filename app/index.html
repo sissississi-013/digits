@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DIGITS — a trainability audit of human hand work</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<svg class="grainsvg" aria-hidden="true"><filter id="grain"><feTurbulence type="fractalNoise" baseFrequency="0.8" numOctaves="3"/></filter></svg>
+
+<header class="titleblock">
+  <div class="tb-main">
+    <p class="eyebrow"><b class="wordmark">DIGITS</b> &nbsp;·&nbsp; Plate catalogue &amp; measurement record</p>
+    <h1>The Trainability Audit</h1>
+    <p class="standfirst">Fingers, and numbers.</p>
+    <p class="lede">Thirty-five hours of industrial hand work were recorded so that machines
+    could learn to do it. This is a measurement of how much of it is actually legible to a
+    machine — and the plates are the measurement, not a picture of it.</p>
+  </div>
+  <dl class="tb-fields">
+    <div><dt>Release</dt><dd id="f-release">—</dd></div>
+    <div><dt>Trades</dt><dd id="f-trades">—</dd></div>
+    <div><dt>Plates</dt><dd id="f-plates">—</dd></div>
+    <div><dt>Sampled</dt><dd id="f-sampled">—</dd></div>
+    <div><dt>Instrument</dt><dd>Head-mounted 145° fisheye + 200 Hz calibrated IMU</dd></div>
+  </dl>
+</header>
+
+<main>
+  <section class="bench" aria-labelledby="bench-h">
+    <div class="sec-head">
+      <h2 id="bench-h">Comparison bench</h2>
+      <p class="sec-note">Both plates are drawn by identical code from identical sampling —
+      2,998 samples at 10 Hz over 300 seconds. Any difference you see is a difference in the data.</p>
+    </div>
+    <div class="pair">
+      <article class="specimen" data-slot="a"></article>
+      <article class="specimen" data-slot="b"></article>
+    </div>
+  </section>
+
+  <section class="ledger" aria-labelledby="ledger-h">
+    <div class="sec-head">
+      <h2 id="ledger-h">Trade ledger</h2>
+      <p class="sec-note">Click a row to load it into the bench. Click a column head to rank by it.
+      Values are medians across the clips measured for that trade.</p>
+    </div>
+    <div class="tablewrap">
+      <table id="ledger">
+        <thead>
+          <tr>
+            <th class="th-task" data-k="task">Trade</th>
+            <th data-k="has_video" class="num" title="A footage proxy exists for this trade">Footage</th>
+            <th data-k="n" class="num">Clips</th>
+            <th data-k="visible_frac" class="num">Hands visible</th>
+            <th data-k="tracker_per_visible_min" class="num">Trajectory breaks</th>
+            <th data-k="body_coupling" class="num">Body-borne vibration</th>
+            <th data-k="workspace_pct" class="num">Hand workspace</th>
+            <th data-k="wrong_hand_rate" class="num">Not the wearer's hand</th>
+            <th data-k="cycle_r" class="num">Cycle strength</th>
+            <th data-k="skill" class="num">Forecast skill</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="validity" aria-labelledby="val-h">
+    <div class="sec-head">
+      <h2 id="val-h">Does the audit predict anything?</h2>
+      <p class="sec-note">Four metrics computed in seconds are worth nothing unless they predict
+      an expensive outcome. So we trained one identical forecaster per trade — 2 seconds of hand
+      trajectory in, position 0.5 s later out — on an <b>equal budget of training windows for every
+      trade</b>, and scored it against a constant-velocity baseline. Then we asked whether the
+      cheap metrics predict that score. Rank correlation, bootstrap intervals. Bars that cross
+      zero did not pass.</p>
+    </div>
+    <div id="valbody" class="valgrid"></div>
+  </section>
+
+  <section class="notes" aria-labelledby="notes-h">
+    <h2 id="notes-h">What these numbers mean, and what they do not</h2>
+    <ol class="footnotes">
+      <li><b>Hands visible</b> is the share of sampled frames in which a hand was detected at all.
+      It ranges from 31% to 98% across the trades measured. A trade near the bottom cannot yield
+      hand trajectories no matter how much of it you record.</li>
+
+      <li><b>Trajectory breaks</b> counts, per minute of <i>visible</i> hand time, how often the
+      tracked hand jumps an implausible distance between two consecutive samples <i>after</i>
+      subtracting the image shift predicted by the calibrated gyroscope. Normalising by visible
+      time matters: before we did, a trade whose hands are almost never seen scored best simply
+      for lack of opportunity.</li>
+
+      <li><b>Body-borne vibration</b> is the share of head-sensor rotational energy between 5 and
+      15 Hz. It separates work where the worker's own body transmits a running process — holding a
+      part against a powered tool — from work where a machine holds the part and the operator only
+      loads it. Verified by eye at both extremes.</li>
+
+      <li><b>Cycle strength</b> is the strongest repeat correlation found in the hand path between
+      1.5 and 45 seconds. <b>Every clip measured falls below 0.5.</b> Three independent methods were
+      tried — envelope autocorrelation on the gyroscope, autocorrelation of the hand path, and
+      self-similarity with a checkerboard novelty kernel. None found a usable cycle. Real factory
+      work is not cleanly periodic, and that is a result rather than a failure: the repetition a
+      learning system would key on is not there to be found.</li>
+
+      <li><b>Hand workspace</b> is the area of the one-sigma covariance ellipse of hand position,
+      as a percentage of frame area. It is reported in image space on purpose. Hand landmarks give
+      hand <i>shape</i> with its origin at the hand, not a metric wrist position, and monocular
+      depth is not temporally stable — so no distance here is claimed in centimetres.</li>
+
+      <li><b>How to read a plate.</b> Each plate accumulates the paths of three landmarks per
+      hand — index tip, wrist, thumb tip — over the full five minutes. Brightness is density: a
+      bright core is where the hands dwelt, faint filaments are single passes. Dashes open up as
+      speed rises, the encoding Frank and Lillian Gilbreth used in their 1913 chronocyclegraphs.
+      A path breaks where the tracker lost the hand. <b>Each plate is auto-exposed</b> — scaled so
+      its brightest half-percent of density lands near full — exactly as a photographer picks an
+      exposure time per plate. Compare the numbers between plates, not the brightness.</li>
+
+      <li><b>Hand position is reliable; finger articulation is not.</b> Switch a plate to
+      Footage and you can check the tracker against the worker. Wrists and overall hand
+      position land where they should. The finger pose frequently does not: on occluded
+      pinch grips the detector draws a flat, splayed hand that does not follow the real
+      curled fingers. We tried to score this with bone-length constancy and the attempt
+      failed instructively — a detector that falls back on a canonical hand template is
+      extremely <i>stable</i>, so it scored best on the very clip whose fingers were most
+      visibly wrong. That number is reported as <b>skeleton stability</b>, which is what it
+      measures, and nothing here validates finger-level pose. Every metric in this audit is
+      built from hand position, never from grip shape.</li>
+
+      <li><b>Coverage.</b> Calibration exists for 200 of 424 clips; the rest use the fleet-median
+      focal length and are marked. One clip carries inertial data for only its first 57 seconds —
+      a genuine telemetry dropout in the source recording, left visible rather than hidden. All
+      clips are egocentric: there is no second viewpoint to check any of this against.</li>
+    </ol>
+  </section>
+</main>
+
+<footer>
+  <p class="mono">Built at the Berkeley Robotics Hackathon. Measurements computed locally from
+  the World Context hackathon release; no clip contents are reproduced here beyond derived
+  trajectories. Please do not attempt to identify anyone recorded in this data.</p>
+</footer>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>
